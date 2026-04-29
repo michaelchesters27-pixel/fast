@@ -1,0 +1,36 @@
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+[[redirects]]
+  from = "/api/state"
+  to = "/.netlify/functions/state"
+  status = 200
+
+[[redirects]]
+  from = "/api/refresh"
+  to = "/.netlify/functions/refresh"
+  status = 200
+
+[[redirects]]
+  from = "/api/settings"
+  to = "/.netlify/functions/settings"
+  status = 200
+
+[[redirects]]
+  from = "/api/save-settings"
+  to = "/.netlify/functions/save-settings"
+  status = 200
+
+[[redirects]]
+  from = "/api/reset-settings"
+  to = "/.netlify/functions/reset-settings"
+  status = 200
+
+[functions]
+  node_bundler = "esbuild"
+
+# Command Centre audit refresh. This does NOT call Twelve Data.
+# It reads your scanner/referee Supabase projects and stores an audit snapshot.
+[functions."scheduled-refresh"]
+  schedule = "*/5 * * * 1-5"

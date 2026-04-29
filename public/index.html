@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gold Scanner Command Centre</title>
+  <style>
+    :root {
+      --bg: #070a10;
+      --panel: rgba(17, 24, 39, 0.86);
+      --panel2: rgba(9, 14, 24, 0.92);
+      --line: rgba(148, 163, 184, 0.20);
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --gold: #f7c948;
+      --green: #22c55e;
+      --red: #ef4444;
+      --blue: #38bdf8;
+      --orange: #fb923c;
+      --purple: #a78bfa;
+      --shadow: 0 24px 90px rgba(0,0,0,0.45);
+      --radius: 22px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: radial-gradient(circle at top left, rgba(247,201,72,0.14), transparent 33%), radial-gradient(circle at 90% 10%, rgba(56,189,248,0.11), transparent 35%), var(--bg); color: var(--text); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body { padding: 22px; }
+    .wrap { max-width: 1220px; margin: 0 auto; }
+    header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+    .eyebrow { color: var(--gold); font-weight: 800; letter-spacing: .16em; text-transform: uppercase; font-size: 12px; }
+    h1 { margin: 6px 0 8px; font-size: clamp(30px, 4vw, 54px); letter-spacing: -0.055em; line-height: .95; }
+    .subtitle { color: var(--muted); font-size: 15px; max-width: 760px; line-height: 1.55; }
+    .top-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+    button, .linkbtn { border: 1px solid var(--line); border-radius: 14px; padding: 11px 14px; background: rgba(15, 23, 42, 0.94); color: var(--text); font-weight: 800; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: transform .12s ease, border-color .12s ease, background .12s ease; }
+    button:hover, .linkbtn:hover { transform: translateY(-1px); border-color: rgba(247,201,72,.5); }
+    button.primary { background: linear-gradient(135deg, rgba(247,201,72,.22), rgba(251,146,60,.12)); border-color: rgba(247,201,72,.45); }
+    .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 14px; }
+    .card { background: linear-gradient(180deg, rgba(17, 24, 39, .93), rgba(9, 14, 24, .93)); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; position: relative; overflow: hidden; }
+    .card:before { content: ""; position: absolute; inset: 0 0 auto 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(247,201,72,.55), transparent); opacity: .7; }
+    .span-12 { grid-column: span 12; }
+    .span-8 { grid-column: span 8; }
+    .span-6 { grid-column: span 6; }
+    .span-4 { grid-column: span 4; }
+    .span-3 { grid-column: span 3; }
+    @media (max-width: 940px) { .span-8, .span-6, .span-4, .span-3 { grid-column: span 12; } header { flex-direction: column; } .top-actions { justify-content: flex-start; } }
+    .decision { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; }
+    .decision-title { font-size: clamp(25px, 4vw, 46px); line-height: 1; letter-spacing: -0.04em; font-weight: 950; margin-bottom: 8px; }
+    .decision-action { color: var(--muted); font-size: 16px; line-height: 1.55; max-width: 820px; }
+    .badge { display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px; border-radius: 999px; font-size: 12px; font-weight: 900; letter-spacing: .03em; text-transform: uppercase; border: 1px solid var(--line); background: rgba(15,23,42,.74); color: var(--muted); }
+    .badge.take { color: #bbf7d0; background: rgba(34,197,94,.12); border-color: rgba(34,197,94,.35); }
+    .badge.ignore, .badge.conflict, .badge.error { color: #fecaca; background: rgba(239,68,68,.12); border-color: rgba(239,68,68,.35); }
+    .badge.wait { color: #fde68a; background: rgba(247,201,72,.12); border-color: rgba(247,201,72,.35); }
+    .badge.confluence { color: #bfdbfe; background: rgba(56,189,248,.12); border-color: rgba(56,189,248,.35); }
+    .badge.manage { color: #ddd6fe; background: rgba(167,139,250,.12); border-color: rgba(167,139,250,.35); }
+    .meter-wrap { margin-top: 12px; }
+    .meter-label { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; margin-bottom: 7px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
+    .meter { height: 14px; border-radius: 999px; border: 1px solid var(--line); background: rgba(2,6,23,.8); overflow: hidden; }
+    .fill { height: 100%; width: 0; background: linear-gradient(90deg, rgba(56,189,248,.9), rgba(247,201,72,.9)); border-radius: 999px; transition: width .35s ease; }
+    .fill.red { background: linear-gradient(90deg, rgba(239,68,68,.9), rgba(251,146,60,.9)); }
+    .fill.green { background: linear-gradient(90deg, rgba(34,197,94,.9), rgba(56,189,248,.9)); }
+    .fill.gold { background: linear-gradient(90deg, rgba(247,201,72,.9), rgba(251,146,60,.9)); }
+    .split-meter { height: 24px; display: grid; grid-template-columns: 1fr 1fr; border-radius: 999px; overflow: hidden; border: 1px solid var(--line); background: rgba(2,6,23,.85); }
+    .split-left { background: linear-gradient(90deg, rgba(251,146,60,.88), rgba(247,201,72,.92)); display: flex; align-items: center; justify-content: flex-start; padding-left: 10px; color: #111827; font-weight: 950; font-size: 11px; min-width: 4%; }
+    .split-right { background: linear-gradient(90deg, rgba(56,189,248,.82), rgba(34,197,94,.82)); display: flex; align-items: center; justify-content: flex-end; padding-right: 10px; color: #03111f; font-weight: 950; font-size: 11px; min-width: 4%; }
+    .card h2 { margin: 0 0 12px; font-size: 16px; letter-spacing: -0.02em; }
+    .small { color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .kv { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; margin-top: 12px; }
+    .kv div:nth-child(odd) { color: var(--muted); }
+    .kv div:nth-child(even) { font-weight: 900; text-align: right; }
+    .idea-box { margin-top: 12px; border: 1px solid var(--line); background: rgba(2,6,23,.45); border-radius: 16px; padding: 12px; }
+    .idea-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+    .mini { border: 1px solid var(--line); border-radius: 12px; padding: 9px; background: rgba(15,23,42,.68); }
+    .mini span { display:block; color: var(--muted); font-size: 11px; text-transform: uppercase; font-weight: 900; letter-spacing: .08em; margin-bottom: 4px; }
+    .mini b { font-size: 15px; }
+    @media (max-width: 680px) { .idea-row { grid-template-columns: repeat(2, 1fr); } .decision { grid-template-columns: 1fr; } }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; overflow: hidden; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid rgba(148,163,184,.12); vertical-align: top; }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+    .muted { color: var(--muted); }
+    .pillrow { display:flex; gap:8px; flex-wrap: wrap; margin-top: 12px; }
+    .settings-grid { display:grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .field { display:flex; flex-direction:column; gap:6px; }
+    label { color: var(--muted); font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: .08em; }
+    input, select { background: rgba(2,6,23,.72); border: 1px solid var(--line); color: var(--text); border-radius: 12px; padding: 11px 12px; font-weight: 800; width: 100%; }
+    input[type="checkbox"] { width: auto; transform: scale(1.15); }
+    .checkline { display:flex; align-items:center; gap:10px; min-height: 42px; border:1px solid var(--line); border-radius: 12px; padding: 8px 12px; background: rgba(2,6,23,.4); }
+    @media (max-width: 840px) { .settings-grid { grid-template-columns: 1fr; } }
+    .footer { text-align:center; color: var(--muted); margin: 20px 0 4px; font-size: 12px; }
+    .loading { opacity: .55; }
+    .approved-card { border-color: rgba(34,197,94,.35); }
+    .approved-empty { border-color: rgba(247,201,72,.28); }
+    .approved-title { font-size: clamp(22px, 3vw, 38px); font-weight: 950; letter-spacing: -0.04em; margin: 8px 0 8px; }
+    .approved-note { color: var(--muted); font-size: 14px; line-height: 1.5; }
+    details summary { cursor: pointer; font-weight: 950; color: var(--text); list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    details summary::-webkit-details-marker { display: none; }
+    details summary:after { content: "Open"; color: var(--gold); font-size: 12px; border: 1px solid rgba(247,201,72,.35); border-radius: 999px; padding: 6px 10px; }
+    details[open] summary:after { content: "Hide"; }
+    .raw-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 14px; }
+    .raw-card { box-shadow: none; background: rgba(9, 14, 24, .74); }
+    @media (max-width: 840px) { .raw-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="eyebrow">XAUUSD Decision Layer</div>
+        <h1>Gold Scanner Command Centre</h1>
+        <div class="subtitle">One final screen for your Liquidity Sweep Scanner, Expansion Continuation Scanner, and Gold Scanner Referee. The scanners can still fire separately — this page tells you what to actually listen to.</div>
+      </div>
+      <div class="top-actions">
+        <button id="refreshBtn" class="primary">Run Command Refresh</button>
+        <a id="liqLink" class="linkbtn" href="#" target="_blank" style="display:none">Liquidity</a>
+        <a id="expLink" class="linkbtn" href="#" target="_blank" style="display:none">Expansion</a>
+        <a id="refLink" class="linkbtn" href="#" target="_blank" style="display:none">Referee</a>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card span-12">
+        <div class="decision">
+          <div>
+            <div id="statusBadge" class="badge wait">WAITING</div>
+            <div id="decisionTitle" class="decision-title">Loading...</div>
+            <div id="decisionAction" class="decision-action">Reading all three projects.</div>
+            <div id="reasonRow" class="pillrow"></div>
+          </div>
+          <div class="small" style="text-align:right">
+            <div>Last refresh</div>
+            <b id="lastRefresh">--</b>
+          </div>
+        </div>
+      </section>
+
+      <section class="card span-6">
+        <h2>Referee Bias Bar</h2>
+        <div class="small">Directional pressure from the Gold Scanner Referee.</div>
+        <div class="meter-wrap">
+          <div class="meter-label"><span>Bullish</span><span id="bullScore">--</span></div>
+          <div class="meter"><div id="bullFill" class="fill green"></div></div>
+        </div>
+        <div class="meter-wrap">
+          <div class="meter-label"><span>Bearish</span><span id="bearScore">--</span></div>
+          <div class="meter"><div id="bearFill" class="fill red"></div></div>
+        </div>
+        <div class="kv">
+          <div>Bias decision</div><div id="biasLabel">--</div>
+          <div>Referee age</div><div id="refAge">--</div>
+          <div>Referee summary</div><div id="refSummary">--</div>
+        </div>
+      </section>
+
+      <section class="card span-6">
+        <h2>Scanner Priority Meter</h2>
+        <div class="small">Which scanner type the current gold market favours.</div>
+        <div class="meter-wrap">
+          <div class="meter-label"><span>Liquidity Sweep</span><span>Expansion Continuation</span></div>
+          <div class="split-meter">
+            <div id="liqSide" class="split-left">--</div>
+            <div id="expSide" class="split-right">--</div>
+          </div>
+        </div>
+        <div class="kv">
+          <div>Priority decision</div><div id="priorityLabel">--</div>
+          <div>Liquidity score</div><div id="liqScore">--</div>
+          <div>Expansion score</div><div id="expScore">--</div>
+        </div>
+      </section>
+
+      <section class="card span-12 approved-empty" id="approvedTradeCard">
+        <h2>Approved Trade Only</h2>
+        <div id="approvedBadge" class="badge wait">NO APPROVED TRADE</div>
+        <div id="approvedTitle" class="approved-title">No approved trade right now</div>
+        <div id="approvedNote" class="approved-note">Raw scanner ideas are hidden below for audit only. Do not use them as trade instructions unless this box shows an approved trade.</div>
+        <div id="approvedIdea" class="idea-box" style="display:none"></div>
+      </section>
+
+      <section class="card span-12">
+        <details id="rawIdeasDetails">
+          <summary>Raw / Rejected Scanner Ideas — Audit Only</summary>
+          <div class="small" style="margin-top:10px">These are the raw ideas pulled from the two scanners. They are kept here for checking only. The approved trade box above is the only trade area.</div>
+          <div class="raw-grid">
+            <section class="card raw-card" id="liqCard">
+              <h2>Liquidity Sweep Scanner</h2>
+              <div id="liqStatus" class="badge wait">Checking</div>
+              <div id="liqSummary" class="small" style="margin-top:10px">--</div>
+              <div id="liqIdea" class="idea-box"></div>
+            </section>
+
+            <section class="card raw-card" id="expCard">
+              <h2>Expansion Continuation Scanner</h2>
+              <div id="expStatus" class="badge wait">Checking</div>
+              <div id="expSummary" class="small" style="margin-top:10px">--</div>
+              <div id="expIdea" class="idea-box"></div>
+            </section>
+          </div>
+        </details>
+      </section>
+
+      <section class="card span-4">
+        <h2>Final Rule</h2>
+        <div class="small">Only act when the Approved Trade Only box shows a passed trade. Raw scanner ideas are audit only and should not be used as trade instructions.</div>
+        <div class="kv">
+          <div>Selected scanner</div><div id="selectedScanner">--</div>
+          <div>Selected direction</div><div id="selectedDirection">--</div>
+          <div>Minimum priority score</div><div id="minPriorityView">--</div>
+          <div>Max referee age</div><div id="maxRefAgeView">--</div>
+        </div>
+      </section>
+
+      <section class="card span-8">
+        <h2>Recent Command Decisions</h2>
+        <div class="small" style="margin-bottom:10px">Stored snapshots from manual and scheduled refreshes. This helps audit what the command centre decided at the time.</div>
+        <div style="overflow:auto">
+          <table>
+            <thead><tr><th>Time</th><th>Decision</th><th>Selected</th><th>Bias</th><th>Priority</th></tr></thead>
+            <tbody id="historyBody"><tr><td colspan="5" class="muted">No history loaded yet.</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card span-12">
+        <h2>Runtime Settings</h2>
+        <div class="settings-grid">
+          <div class="field"><label>Max idea age minutes</label><input id="maxIdeaAge" type="number" min="5" max="240" step="1"></div>
+          <div class="field"><label>Max referee age minutes</label><input id="maxRefAge" type="number" min="3" max="60" step="1"></div>
+          <div class="field"><label>Minimum priority score</label><input id="minPriority" type="number" min="50" max="95" step="1"></div>
+          <div class="checkline"><input id="balanced" type="checkbox"><label for="balanced">Allow balanced high confluence</label></div>
+          <div class="checkline"><input id="manageOnly" type="checkbox"><label for="manageOnly">Triggered = manage only warning</label></div>
+          <div class="checkline"><input id="scheduled" type="checkbox"><label for="scheduled">Scheduled audit refresh ON</label></div>
+        </div>
+        <div class="pillrow">
+          <button id="saveSettings">Save Settings</button>
+          <button id="resetSettings">Reset Defaults</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="footer">Powered by Tyrone Business Hub</div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let latestPayload = null;
+
+    function pct(n) { n = Number(n); return Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : 0; }
+    function fmt(v) { return (v === null || v === undefined || v === '') ? '--' : v; }
+    function fmtNum(v) { return (v === null || v === undefined || v === '') ? '--' : Number(v).toFixed(2); }
+    function fmtTime(iso) { if (!iso) return '--'; try { return new Date(iso).toLocaleString('en-GB', { hour12:false }); } catch { return iso; } }
+    function cleanLabel(v) { return fmt(v).replaceAll('_',' '); }
+
+    function setBadge(el, label, cls) {
+      el.className = 'badge ' + (cls || 'wait');
+      el.textContent = label || '--';
+    }
+
+    function ideaHtml(idea) {
+      if (!idea) return '<div class="small">No active PENDING or TRIGGERED idea.</div>';
+      return `
+        <div><span class="badge ${idea.status === 'PENDING' ? 'take' : 'manage'}">${fmt(idea.status)}</span></div>
+        <div class="idea-row">
+          <div class="mini"><span>Direction</span><b>${fmt(idea.direction)}</b></div>
+          <div class="mini"><span>Entry</span><b>${fmtNum(idea.entry)}</b></div>
+          <div class="mini"><span>Stop</span><b>${fmtNum(idea.stop)}</b></div>
+          <div class="mini"><span>Target</span><b>${fmtNum(idea.target)}</b></div>
+        </div>
+        <div class="idea-row">
+          <div class="mini"><span>RR</span><b>${fmt(idea.rr)}</b></div>
+          <div class="mini"><span>Session</span><b>${fmt(idea.session)}</b></div>
+          <div class="mini"><span>Age</span><b>${fmt(idea.ageMinutes)}m</b></div>
+          <div class="mini"><span>Scan Time</span><b>${fmtTime(idea.scanTime)}</b></div>
+        </div>
+      `;
+    }
+
+    function sourceStatus(source) {
+      if (!source || !source.ok) return ['ERROR', 'error'];
+      if (source.activeIdea) return [`${source.activeIdea.direction} ${source.activeIdea.status}`, source.activeIdea.status === 'PENDING' ? 'take' : 'manage'];
+      return ['NO ACTIVE IDEA', 'wait'];
+    }
+
+    function approvedIdeaFor(cc, sources) {
+      const isApproved = ['VALID', 'CONFLUENCE'].includes(cc.status) || ['take', 'confluence', 'manage'].includes(cc.actionClass);
+      if (!isApproved || !cc.selectedScanner) return null;
+      const source = sources[cc.selectedScanner];
+      if (!source || !source.activeIdea) return null;
+      return source.activeIdea;
+    }
+
+    function renderApprovedTrade(cc, sources) {
+      const idea = approvedIdeaFor(cc, sources);
+      const card = $('approvedTradeCard');
+      if (!idea) {
+        card.classList.remove('approved-card');
+        card.classList.add('approved-empty');
+        setBadge($('approvedBadge'), 'NO APPROVED TRADE', 'wait');
+        $('approvedTitle').textContent = 'No approved trade right now';
+        $('approvedNote').textContent = 'If the top decision says DO NOT TAKE, WAIT, CONFLICT, REFEREE STALE, or PRIORITY REJECTED, this box stays empty. Raw scanner ideas are audit only.';
+        $('approvedIdea').style.display = 'none';
+        $('approvedIdea').innerHTML = '';
+        return;
+      }
+      const scannerName = idea.source === 'liquidity' ? 'Liquidity Sweep' : 'Expansion Continuation';
+      card.classList.add('approved-card');
+      card.classList.remove('approved-empty');
+      setBadge($('approvedBadge'), cc.actionClass === 'manage' ? 'APPROVED BUT ALREADY TRIGGERED' : 'APPROVED TRADE', cc.actionClass || 'take');
+      $('approvedTitle').textContent = `${scannerName} ${idea.direction} approved`;
+      $('approvedNote').textContent = cc.actionClass === 'manage'
+        ? 'This idea passed the Command Centre, but it is already triggered. Do not chase if you were not already in or near the entry.'
+        : 'This is the only trade idea on this screen that has passed the Command Centre. Use these details only if the entry is still valid and price has not moved away.';
+      $('approvedIdea').style.display = 'block';
+      $('approvedIdea').innerHTML = ideaHtml(idea);
+    }
+
+    function render(payload) {
+      latestPayload = payload;
+      const cc = payload.commandCentre || {};
+      const sources = payload.sources || {};
+      const liq = sources.liquidity || {};
+      const exp = sources.expansion || {};
+      const ref = sources.referee || {};
+      const settings = payload.settings || {};
+
+      renderApprovedTrade(cc, sources);
+
+      $('decisionTitle').textContent = cc.finalDecision || 'No decision';
+      $('decisionAction').textContent = cc.finalAction || '--';
+      $('lastRefresh').textContent = fmtTime(cc.refreshedAt);
+      setBadge($('statusBadge'), cc.status || 'WAITING', cc.actionClass || 'wait');
+
+      $('reasonRow').innerHTML = (cc.reasons || []).slice(0, 4).map(r => `<span class="badge">${r}</span>`).join('');
+
+      const bull = pct(ref.bullishScore), bear = pct(ref.bearishScore);
+      $('bullScore').textContent = ref.bullishScore == null ? '--' : `${bull}%`;
+      $('bearScore').textContent = ref.bearishScore == null ? '--' : `${bear}%`;
+      $('bullFill').style.width = bull + '%';
+      $('bearFill').style.width = bear + '%';
+      $('biasLabel').textContent = cleanLabel(ref.biasLabel);
+      $('refAge').textContent = ref.ageMinutes == null ? '--' : `${ref.ageMinutes}m ${ref.stale ? '(STALE)' : ''}`;
+      $('refSummary').textContent = ref.summary || '--';
+
+      const liqScore = pct(ref.liquidityScore), expScore = pct(ref.expansionScore);
+      const total = Math.max(1, liqScore + expScore);
+      $('liqSide').style.width = (liqScore / total * 100) + '%';
+      $('expSide').style.width = (expScore / total * 100) + '%';
+      $('liqSide').textContent = ref.liquidityScore == null ? '--' : `${liqScore}%`;
+      $('expSide').textContent = ref.expansionScore == null ? '--' : `${expScore}%`;
+      $('priorityLabel').textContent = cleanLabel(ref.priorityLabel);
+      $('liqScore').textContent = ref.liquidityScore == null ? '--' : `${liqScore}%`;
+      $('expScore').textContent = ref.expansionScore == null ? '--' : `${expScore}%`;
+
+      const [ls, lc] = sourceStatus(liq); setBadge($('liqStatus'), ls, lc);
+      $('liqSummary').textContent = liq.error || liq.state?.summary || liq.latestRun?.summary || '--';
+      $('liqIdea').innerHTML = ideaHtml(liq.activeIdea);
+
+      const [es, ec] = sourceStatus(exp); setBadge($('expStatus'), es, ec);
+      $('expSummary').textContent = exp.error || exp.state?.summary || exp.latestRun?.summary || '--';
+      $('expIdea').innerHTML = ideaHtml(exp.activeIdea);
+
+      $('selectedScanner').textContent = cleanLabel(cc.selectedScanner);
+      $('selectedDirection').textContent = fmt(cc.selectedDirection);
+      $('minPriorityView').textContent = `${fmt(settings.minPriorityScore)}%`;
+      $('maxRefAgeView').textContent = `${fmt(settings.maxRefereeAgeMinutes)}m`;
+
+      $('maxIdeaAge').value = settings.maxIdeaAgeMinutes ?? 90;
+      $('maxRefAge').value = settings.maxRefereeAgeMinutes ?? 8;
+      $('minPriority').value = settings.minPriorityScore ?? 65;
+      $('balanced').checked = Boolean(settings.acceptBalancedHighConfluence);
+      $('manageOnly').checked = Boolean(settings.showTriggeredAsManageOnly);
+      $('scheduled').checked = settings.scheduledRefreshEnabled !== false;
+
+      function link(el, url) { if (url) { el.href = url; el.style.display = 'inline-flex'; } else { el.style.display = 'none'; } }
+      link($('liqLink'), liq.dashboardUrl); link($('expLink'), exp.dashboardUrl); link($('refLink'), ref.dashboardUrl);
+
+      const hist = payload.history || [];
+      $('historyBody').innerHTML = hist.length ? hist.slice(0, 12).map(row => {
+        if (row.error) return `<tr><td colspan="5" class="muted">${row.error}</td></tr>`;
+        return `<tr>
+          <td>${fmtTime(row.refreshTime)}</td>
+          <td><span class="badge ${row.actionClass || 'wait'}">${fmt(row.finalDecision)}</span></td>
+          <td>${cleanLabel(row.selectedScanner)} ${fmt(row.selectedDirection)}</td>
+          <td>${cleanLabel(row.refereeBias)}<br><span class="muted">Bull ${fmt(row.bullishScore)} / Bear ${fmt(row.bearishScore)}</span></td>
+          <td>${cleanLabel(row.refereePriority)}<br><span class="muted">Liq ${fmt(row.liquidityScore)} / Exp ${fmt(row.expansionScore)}</span></td>
+        </tr>`;
+      }).join('') : '<tr><td colspan="5" class="muted">No history yet. Press Run Command Refresh once.</td></tr>';
+    }
+
+    async function loadState() {
+      try {
+        document.body.classList.add('loading');
+        const res = await fetch('/api/state', { cache: 'no-store' });
+        const data = await res.json();
+        if (!res.ok || !data.ok && data.error) throw new Error(data.error || 'State failed');
+        render(data);
+      } catch (err) {
+        $('decisionTitle').textContent = 'Command Centre error';
+        $('decisionAction').textContent = err.message || String(err);
+        setBadge($('statusBadge'), 'ERROR', 'error');
+      } finally {
+        document.body.classList.remove('loading');
+      }
+    }
+
+    async function refresh() {
+      try {
+        $('refreshBtn').disabled = true;
+        $('refreshBtn').textContent = 'Refreshing...';
+        const res = await fetch('/api/refresh', { method: 'POST' });
+        const data = await res.json();
+        if (!res.ok || data.error) throw new Error(data.error || 'Refresh failed');
+        render(data);
+      } catch (err) {
+        alert(err.message || String(err));
+      } finally {
+        $('refreshBtn').disabled = false;
+        $('refreshBtn').textContent = 'Run Command Refresh';
+      }
+    }
+
+    async function saveSettings() {
+      const settings = {
+        maxIdeaAgeMinutes: Number($('maxIdeaAge').value),
+        maxRefereeAgeMinutes: Number($('maxRefAge').value),
+        minPriorityScore: Number($('minPriority').value),
+        acceptBalancedHighConfluence: $('balanced').checked,
+        showTriggeredAsManageOnly: $('manageOnly').checked,
+        scheduledRefreshEnabled: $('scheduled').checked,
+      };
+      const res = await fetch('/api/save-settings', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ settings }) });
+      const data = await res.json();
+      if (!res.ok || data.error) throw new Error(data.error || 'Save failed');
+      await loadState();
+    }
+
+    async function resetSettings() {
+      const res = await fetch('/api/reset-settings', { method:'POST' });
+      const data = await res.json();
+      if (!res.ok || data.error) throw new Error(data.error || 'Reset failed');
+      await loadState();
+    }
+
+    $('refreshBtn').addEventListener('click', refresh);
+    $('saveSettings').addEventListener('click', () => saveSettings().catch(e => alert(e.message)));
+    $('resetSettings').addEventListener('click', () => resetSettings().catch(e => alert(e.message)));
+
+    loadState();
+    setInterval(loadState, 60000);
+  </script>
+</body>
+</html>
